@@ -1,9 +1,9 @@
 name: Deploy to GitHub Pages
 
+# The live site is the demo build, deployed from the 'demo' branch's copy of this workflow.
+# Pushes to main no longer deploy; run manually from the Actions tab if ever needed.
 on:
-  push:
-    branches:
-      - main
+  workflow_dispatch:
 
 permissions:
   contents: write
