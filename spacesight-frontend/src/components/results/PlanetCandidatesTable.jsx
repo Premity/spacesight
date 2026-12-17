@@ -105,7 +105,7 @@ export default function PlanetCandidatesTable({ results, onRowClick }) {
                 </InfoTooltip>
               </th>
               <th className="p-5">
-                <InfoTooltip text="Box Least Squares signal power — a unitless score for how strongly the periodic transit stands out from noise. Values above 10 are classified as high confidence.">
+                <InfoTooltip text="Box Least Squares signal power — a unitless score for how strongly the periodic transit stands out from noise. Above 10 is high confidence, 7.1–10 (Kepler's detection threshold) medium, below that low.">
                   BLS Power
                 </InfoTooltip>
               </th>
@@ -118,7 +118,7 @@ export default function PlanetCandidatesTable({ results, onRowClick }) {
                 className="p-5 cursor-pointer hover:text-white transition-colors"
                 onClick={() => handleSort("confidence")}
               >
-                <InfoTooltip text="Detection confidence based on BLS power. High = power > 10. Low = power ≤ 10.">
+                <InfoTooltip text="Detection confidence based on BLS power. High = power > 10, Medium = 7.1–10, Low = below 7.1. Flagged candidates failed a vetting check and are likely not planets.">
                   Confidence
                 </InfoTooltip>{" "}
                 {sortConfig.key === "confidence" ? (sortConfig.direction === "asc" ? "↑" : "↓") : ""}
@@ -133,7 +133,17 @@ export default function PlanetCandidatesTable({ results, onRowClick }) {
                 className="border-b border-white/5 hover:bg-space-purple/10 cursor-pointer transition-colors group"
               >
                 <td className="p-5 font-orbitron group-hover:text-white transition-colors">{candidate.starName}</td>
-                <td className="p-5 text-white">{candidate.id}</td>
+                <td className="p-5 text-white">
+                  {candidate.id}
+                  {candidate.flag && (
+                    <span
+                      title={candidate.flag}
+                      className="ml-3 text-red-400 bg-red-400/10 border border-red-400/30 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase"
+                    >
+                      Flagged
+                    </span>
+                  )}
+                </td>
                 <td className="p-5">{candidate.orbitalPeriod} d</td>
                 <td className="p-5">{Number(candidate.transitDepth).toFixed(2)}</td>
                 <td className="p-5">{Number(candidate.estimatedRadius).toFixed(2)} R⊕</td>

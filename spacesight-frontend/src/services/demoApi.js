@@ -12,6 +12,10 @@ export const DEMO_SAMPLES = [
   { slug: "kepler-7", name: "Kepler-7", kic: "5780885", hook: "Puffy hot Jupiter with deep transits" },
   { slug: "kepler-1", name: "Kepler-1", kic: "11446443", hook: "TrES-2 b, darker than coal" },
   { slug: "kepler-2", name: "Kepler-2", kic: "10666592", hook: "HAT-P-7 b, a scorching hot Jupiter" },
+  { slug: "koi-3395", name: "KOI-3395", kic: "3219037", hook: "Two unconfirmed candidates near the threshold" },
+  { slug: "koi-6259", name: "KOI-6259", kic: "2161949", hook: "Two faint, unconfirmed candidates" },
+  { slug: "koi-4178", name: "KOI-4178", kic: "5197233", hook: "A whisper below the detection threshold" },
+  { slug: "koi-774", name: "KOI-774", kic: "11656840", hook: "A giant planet? Look closer" },
   { slug: "kic-8462852", name: "KIC 8462852", kic: "8462852", hook: "Boyajian's Star: strange dips, no planets" },
 ];
 

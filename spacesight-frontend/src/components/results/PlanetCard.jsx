@@ -34,6 +34,13 @@ export default function PlanetCard({ planet }) {
         </div>
       </div>
 
+      {planet.flag && (
+        <div className="relative z-10 -mt-4 mb-8 text-red-300 bg-red-500/10 border border-red-500/30 rounded-2xl px-4 py-3 text-xs leading-relaxed">
+          <span className="font-bold uppercase tracking-widest block mb-1 text-red-400">Vetting flag</span>
+          {planet.flag}
+        </div>
+      )}
+
       <div className="grid grid-cols-2 gap-y-8 gap-x-6 relative z-10">
         <div>
           <span className="text-space-text/40 text-[0.65rem] font-bold uppercase tracking-widest block mb-2">
@@ -48,7 +55,7 @@ export default function PlanetCard({ planet }) {
         </div>
         <div>
           <span className="text-space-text/40 text-[0.65rem] font-bold uppercase tracking-widest block mb-2">
-            <InfoTooltip text="Box Least Squares signal power — a unitless score measuring how strongly a periodic transit signal stands out from noise. Higher is more significant; values above 10 are classified as high confidence.">
+            <InfoTooltip text="Box Least Squares signal power — a unitless score measuring how strongly a periodic transit signal stands out from noise. Higher is more significant: above 10 is high confidence, 7.1–10 (Kepler's detection threshold) medium, below that low.">
               BLS Power
             </InfoTooltip>
           </span>

@@ -26,6 +26,9 @@ CADENCE = 0.020434  # Kepler long cadence, days
 T_START, T_END = 131.51, 1591.0  # BKJD, Q1-Q17
 N_LC_POINTS = 2000
 N_PG_POINTS = 500
+# Confidence tiers on BLS SNR power; 7.1 is Kepler's own detection threshold.
+HIGH_POWER, MEDIUM_POWER = 10.0, 7.1
+EB_SECONDARY_FRACTION = 0.3  # secondary-eclipse depth relative to primary, for the false-positive example
 
 # Planets the KOI cumulative table lacks (Kepler-90 i was found in 2017).
 EXTRA_PLANETS = {
@@ -42,6 +45,11 @@ STARS = {
     "kepler-452": dict(kic=8311864, name="Kepler-452", seed=452),
     "kepler-1": dict(kic=11446443, name="Kepler-1", seed=1),
     "kepler-2": dict(kic=10666592, name="Kepler-2", seed=2),
+    # Representative weaker cases: unconfirmed candidates near the detection floor and a false positive.
+    "koi-6259": dict(kic=2161949, name="KOI-6259", seed=6259, disposition="CANDIDATE"),
+    "koi-3395": dict(kic=3219037, name="KOI-3395", seed=3395, disposition="CANDIDATE"),
+    "koi-4178": dict(kic=5197233, name="KOI-4178", seed=4178, disposition="CANDIDATE"),
+    "koi-774": dict(kic=11656840, name="KOI-774", seed=774, disposition="FALSE POSITIVE", eclipsing_binary=True),
     "kic-8462852": dict(kic=8462852, name="KIC 8462852", seed=8462852, no_planets=True, sigma_ppm=70),
 }
 
@@ -94,11 +102,17 @@ def trapezoid(t, period, t0, duration_d, depth):
     return model
 
 
-def catalog_planets(cat, kic):
-    rows = cat[(cat.kepid == kic) & (cat.koi_disposition == "CONFIRMED")].sort_values("koi_period")
+def koi_label(kepoi_name):
+    """K06259.01 -> KOI-6259.01"""
+    num, suffix = kepoi_name[1:].split(".")
+    return f"KOI-{int(num)}.{suffix}"
+
+
+def catalog_planets(cat, kic, disposition="CONFIRMED"):
+    rows = cat[(cat.kepid == kic) & (cat.koi_disposition == disposition)].sort_values("koi_period")
     planets = [
         dict(
-            name=r.kepler_name.strip(),
+            name=r.kepler_name.strip() if isinstance(r.kepler_name, str) else koi_label(r.kepoi_name),
             period=float(r.koi_period),
             prad=float(r.koi_prad),
             depth=float(r.koi_depth),
@@ -120,7 +134,7 @@ def noise_sigma(planets, t):
             continue
         n_in = len(t) * (p["duration"] / 24) / p["period"]
         sig.append(p["depth"] * 1e-6 * np.sqrt(n_in) / p["snr"])
-    return float(np.clip(np.median(sig), 40e-6, 400e-6)) if sig else 80e-6
+    return float(np.clip(np.median(sig), 40e-6, 2000e-6)) if sig else 80e-6
 
 
 def boyajian_dips(t):
@@ -156,12 +170,15 @@ def periodogram(bls, dy):
 def build_star(slug, cfg, cat):
     rng = np.random.default_rng(cfg["seed"])
     t = kepler_time_grid(rng)
-    planets = [] if cfg.get("no_planets") else catalog_planets(cat, cfg["kic"])
+    planets = [] if cfg.get("no_planets") else catalog_planets(cat, cfg["kic"], cfg.get("disposition", "CONFIRMED"))
     sigma = cfg.get("sigma_ppm", 0) * 1e-6 or noise_sigma(planets, t)
 
     flux = 1.0 + rng.normal(0, sigma, len(t))
     for p in planets:
         flux -= trapezoid(t, p["period"], p["t0"], p["duration"] / 24, p["depth"] * 1e-6)
+        if cfg.get("eclipsing_binary"):
+            t_sec = p["t0"] + p["period"] / 2
+            flux -= trapezoid(t, p["period"], t_sec, p["duration"] / 24, EB_SECONDARY_FRACTION * p["depth"] * 1e-6)
     search = np.ones_like(t, dtype=bool)
     if cfg.get("no_planets"):
         dips = boyajian_dips(t)
@@ -176,19 +193,20 @@ def build_star(slug, cfg, cat):
     for p in planets:
         r = bls.power([p["period"]], [p["duration"] / 24], objective="snr")
         power = float(r.power[0])
-        out_planets.append(
-            {
-                "id": p["name"],
-                "orbitalPeriod": round(p["period"], 2),
-                "transitDepth": round(power, 4),
-                "estimatedRadius": round(p["prad"], 2),
-                "confidence": "High" if power > 10 else "Low",
-            }
-        )
+        planet = {
+            "id": p["name"],
+            "orbitalPeriod": round(p["period"], 2),
+            "transitDepth": round(power, 4),
+            "estimatedRadius": round(p["prad"], 2),
+            "confidence": "High" if power > HIGH_POWER else "Medium" if power > MEDIUM_POWER else "Low",
+        }
+        if cfg.get("eclipsing_binary"):
+            planet["flag"] = "Likely eclipsing binary: secondary eclipse at phase 0.5"
+        out_planets.append(planet)
 
     lc_t, lc_f = lttb(t, flux, N_LC_POINTS)
     print(f"{slug:12s} sigma={sigma * 1e6:6.0f} ppm  planets: " + ", ".join(
-        f"{p['id'].split()[-1]}={p['transitDepth']:.1f}" for p in out_planets
+        f"{p['id'].split()[-1]}={p['transitDepth']:.1f}/{p['confidence']}" for p in out_planets
     ))
     return {
         "id": f"demo-{slug}",
