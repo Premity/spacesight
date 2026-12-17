@@ -1,6 +1,8 @@
 import React, { useState, useCallback, useContext, useEffect } from "react";
 import { useDropzone } from "react-dropzone";
-import { submitLightCurve } from "../services/api";
+import { submitLightCurve, DEMO_MODE } from "../services/api";
+import { makeSampleFile } from "../services/demoApi";
+import SampleTargets from "../components/analyze/SampleTargets";
 import { usePipeline } from "../hooks/usePipeline";
 import { AppContext } from "../context/AppContext";
 import { useNavigate } from "react-router-dom";
@@ -19,6 +21,7 @@ export default function AnalyzePage() {
   const [file, setFile] = useState(null);
   const [jobId, setJobId] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [samples, setSamples] = useState([]);
   const { setResults } = useContext(AppContext);
   const navigate = useNavigate();
 
@@ -38,6 +41,7 @@ export default function AnalyzePage() {
   const onDrop = useCallback((acceptedFiles) => {
     if (acceptedFiles?.length > 0) {
       setFile(acceptedFiles[0]);
+      setSamples([]);
     }
   }, []);
 
@@ -49,6 +53,13 @@ export default function AnalyzePage() {
     },
     maxFiles: 1,
   });
+
+  // Picking sample targets stands in for dropping a file (one star → .npz, several → .zip).
+  const handleSamplesChange = (slugs) => {
+    setSamples(slugs);
+    if (slugs.length > 0) setFile(makeSampleFile(slugs));
+    else if (file?.demoSlugs) setFile(null);
+  };
 
   const handleBeginAnalysis = async () => {
     if (!file) return;
@@ -174,6 +185,7 @@ export default function AnalyzePage() {
                 onClick={() => {
                   setJobId(null);
                   setFile(null);
+                  setSamples([]);
                 }}
                 className="mt-6 px-6 py-2 rounded-full font-orbitron font-bold tracking-widest uppercase text-xs text-white bg-space-purple hover:bg-space-violet"
               >
@@ -217,7 +229,10 @@ export default function AnalyzePage() {
         {file ? (
           <div className="animate-fade-in flex flex-col items-center">
             <span className="font-orbitron text-xl text-white font-semibold mb-2">{file.name}</span>
-            <span className="text-space-text/50 text-sm tracking-wider">{(file.size / 1024 / 1024).toFixed(2)} MB</span>
+            <span className="text-space-text/50 text-sm tracking-wider">
+              {file.demoSlugs?.length > 1 && `${file.demoSlugs.length} light curves · `}
+              {(file.size / 1024 / 1024).toFixed(2)} MB
+            </span>
           </div>
         ) : (
           <>
@@ -228,6 +243,8 @@ export default function AnalyzePage() {
           </>
         )}
       </div>
+
+      {DEMO_MODE && <SampleTargets selected={samples} onChange={handleSamplesChange} />}
 
       <button
         onClick={handleBeginAnalysis}

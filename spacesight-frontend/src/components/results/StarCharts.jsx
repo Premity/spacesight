@@ -31,11 +31,13 @@ export default function StarCharts({ star }) {
           <ChartEmptyState message="No light curve data" />
         ) : (
           <ResponsiveContainer width="100%" height="100%">
-            <LineChart data={star.lightCurve} margin={{ top: 20, right: 10, left: -20, bottom: 20 }}>
+            <LineChart data={star.lightCurve} margin={{ top: 20, right: 10, left: 0, bottom: 20 }}>
               <CartesianGrid strokeDasharray="3 3" stroke="#ffffff10" vertical={false} />
               <XAxis dataKey="time" tick={false} axisLine={false} tickLine={false} />
               <YAxis
                 domain={fluxDomain}
+                width={64}
+                tickFormatter={(v) => v.toFixed(4)}
                 tick={{ fill: "#ffffff50", fontSize: 10 }}
                 tickLine={false}
                 axisLine={false}
@@ -79,6 +81,7 @@ export default function StarCharts({ star }) {
               <CartesianGrid strokeDasharray="3 3" stroke="#ffffff10" vertical={false} />
               <XAxis
                 dataKey="period"
+                tickFormatter={(v) => `${Number(v).toFixed(1)}d`}
                 tick={{ fill: "#ffffff50", fontSize: 10 }}
                 tickLine={false}
                 axisLine={false}

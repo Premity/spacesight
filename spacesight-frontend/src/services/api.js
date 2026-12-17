@@ -1,9 +1,15 @@
+import * as demo from "./demoApi";
+
 const BASE_URL = "http://127.0.0.1:8000";
+
+// Demo mode (default on this branch) replays pre-computed results; set VITE_DEMO=false to hit the real backend.
+export const DEMO_MODE = import.meta.env.VITE_DEMO !== "false";
 
 // -------------------------------
 // 1. SUBMIT FILE → /analyze
 // -------------------------------
 export const submitLightCurve = async (file) => {
+  if (DEMO_MODE) return demo.submitLightCurve(file);
   const formData = new FormData();
   formData.append("file", file);
 
@@ -24,6 +30,7 @@ export const submitLightCurve = async (file) => {
 // 2. GET STATUS → /status/{jobId}
 // -------------------------------
 export const getPipelineStatus = async (jobId) => {
+  if (DEMO_MODE) return demo.getPipelineStatus(jobId);
   const response = await fetch(`${BASE_URL}/status/${jobId}`);
 
   if (!response.ok) {
@@ -49,6 +56,7 @@ export const getPipelineStatus = async (jobId) => {
 // 3. GET RESULTS → /results/{jobId}
 // -------------------------------
 export const getResults = async (jobId) => {
+  if (DEMO_MODE) return demo.getResults(jobId);
   const response = await fetch(`${BASE_URL}/results/${jobId}`);
 
   if (!response.ok) {
