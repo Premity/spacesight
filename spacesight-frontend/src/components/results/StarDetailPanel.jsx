@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from "react";
 import PlanetCard from "./PlanetCard";
 import StarCharts from "./StarCharts";
+import StarNote from "./StarNote";
+import GuideBeacon from "../ui/GuideBeacon";
 
 export default function StarDetailPanel({ star }) {
   const [isMounted, setIsMounted] = useState(false);
@@ -16,6 +18,7 @@ export default function StarDetailPanel({ star }) {
 
   return (
     <div className="flex flex-col gap-10 w-full animate-fade-in relative z-10 pt-4 pb-12">
+      <StarNote starName={star.name} />
       {star.error ? (
         <div className="w-full bg-red-500/5 border border-red-500/30 rounded-3xl p-10 md:p-14 text-center shadow-[0_0_30px_rgba(239,68,68,0.1)] backdrop-blur-md flex flex-col items-center">
           <h3 className="text-red-400 font-orbitron font-bold text-2xl md:text-3xl mb-4 drop-shadow-sm">
@@ -68,8 +71,19 @@ export default function StarDetailPanel({ star }) {
       )}
 
       <div className="mt-4 border-t border-white/10 pt-10">
-        <h3 className="font-orbitron font-bold text-xl text-white mb-8 text-center md:text-left drop-shadow-md">
+        <h3 className="font-orbitron font-bold text-xl text-white mb-8 text-center md:text-left drop-shadow-md flex items-center gap-3 justify-center md:justify-start">
           Target Physical Analysis
+          <GuideBeacon title="Reading these charts">
+            <p>
+              Read the light curve and periodogram together: repeating dips in brightness (left) become peaks in the
+              periodogram (right) at the orbital period.
+            </p>
+            <p>
+              Smaller peaks at half or double a period are harmonics of the same planet. The periodogram covers 0.5–50
+              days, so longer orbits don&apos;t show there.
+            </p>
+            <p>The orbit diagram and size chart compare each planet with Earth and Jupiter.</p>
+          </GuideBeacon>
         </h3>
         {isMounted ? (
           <StarCharts star={star} />

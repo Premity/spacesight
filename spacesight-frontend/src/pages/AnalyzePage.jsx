@@ -3,6 +3,7 @@ import { useDropzone } from "react-dropzone";
 import { submitLightCurve, DEMO_MODE } from "../services/api";
 import { makeSampleFile } from "../services/demoApi";
 import SampleTargets from "../components/analyze/SampleTargets";
+import GuideBeacon from "../components/ui/GuideBeacon";
 import { usePipeline } from "../hooks/usePipeline";
 import { AppContext } from "../context/AppContext";
 import { useNavigate } from "react-router-dom";
@@ -78,7 +79,26 @@ export default function AnalyzePage() {
     // STATE 2: PIPELINE TRACKER
     return (
       <div className="min-h-screen pt-32 pb-20 px-6 flex flex-col items-center relative z-10 w-full overflow-hidden text-space-text font-inter">
-        <h2 className="font-orbitron font-bold text-3xl md:text-4xl mb-4 drop-shadow-md">Analysis in Progress</h2>
+        <h2 className="font-orbitron font-bold text-3xl md:text-4xl mb-4 drop-shadow-md flex items-center gap-4">
+          Analysis in Progress
+          <GuideBeacon title="The pipeline">
+            <p>
+              <b className="text-white">Preprocessing</b>: split the light curve at data gaps and flatten each segment,
+              so slow stellar drifts don&apos;t hide shallow dips.
+            </p>
+            <p>
+              <b className="text-white">CNN inference</b>: a 1D neural network screens short windows for transit-shaped
+              dips and drops quiet stars early.
+            </p>
+            <p>
+              <b className="text-white">BLS analysis</b>: Box Least Squares folds the data at thousands of trial
+              periods; each planet found is removed and the search repeats.
+            </p>
+            <p>
+              <b className="text-white">Visualizations</b>: builds the charts on the results page.
+            </p>
+          </GuideBeacon>
+        </h2>
 
         {pipelineState.totalStars > 1 && pipelineState.currentStar > 0 && pipelineState.status !== "done" && (
           <div className="mb-8 text-center animate-fade-in">

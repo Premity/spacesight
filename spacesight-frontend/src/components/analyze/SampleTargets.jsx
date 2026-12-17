@@ -1,5 +1,6 @@
 import React from "react";
 import { DEMO_SAMPLES } from "../../services/demoApi";
+import GuideBeacon from "../ui/GuideBeacon";
 
 export default function SampleTargets({ selected, onChange }) {
   const toggle = (slug) => onChange(selected.includes(slug) ? selected.filter((s) => s !== slug) : [...selected, slug]);
@@ -16,7 +17,14 @@ export default function SampleTargets({ selected, onChange }) {
       </div>
 
       <div className="flex justify-between items-center mb-4 px-1">
-        <span className="text-sm text-space-text/60">
+        <span className="text-sm text-space-text/60 flex items-center gap-3">
+          <GuideBeacon title="Choosing targets">
+            <p>Pick one star for a single-target report, or several to run a survey.</p>
+            <p>
+              For a realistic run, mix a famous system like Kepler-90 with the faint KOI candidates and the KOI-774
+              binary. Real surveys are mostly weak signals.
+            </p>
+          </GuideBeacon>
           {selected.length === 0
             ? "Pick one star for a single-target report, or several for a survey."
             : `${selected.length} target${selected.length > 1 ? "s" : ""} selected`}

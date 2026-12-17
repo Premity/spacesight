@@ -1,10 +1,13 @@
 import React, { useContext } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { AppContext } from "../../context/AppContext";
+import { useGuide } from "../../demo/GuideContext";
+import { DEMO_MODE } from "../../services/api";
 
 export default function Navbar() {
   const location = useLocation();
   const { clearResults } = useContext(AppContext);
+  const { guideOn, setGuideOn } = useGuide();
   return (
     <nav className="fixed top-0 w-full z-50 bg-space-bg/70 backdrop-blur-md border-b border-white/5 px-6 py-4 flex justify-between items-center transition-all duration-300">
       <Link to="/" className="flex items-center gap-2 text-white hover:text-space-purple transition-colors">
@@ -29,6 +32,25 @@ export default function Navbar() {
         <span className="font-orbitron font-bold text-xl tracking-wider">SpaceSight</span>
       </Link>
       <div className="flex items-center gap-8">
+        {DEMO_MODE && (
+          <button
+            type="button"
+            role="switch"
+            aria-checked={guideOn}
+            onClick={() => setGuideOn(!guideOn)}
+            title="Show or hide the guide notes"
+            className="flex items-center gap-3 font-orbitron text-xs uppercase tracking-widest text-space-text/70 hover:text-white transition-colors"
+          >
+            Guide
+            <span
+              className={`relative w-9 h-5 rounded-full border transition-colors ${guideOn ? "bg-space-teal/30 border-space-teal/60" : "bg-space-surface border-white/15"}`}
+            >
+              <span
+                className={`absolute top-0.5 w-3.5 h-3.5 rounded-full transition-all ${guideOn ? "left-[18px] bg-space-teal shadow-[0_0_8px_rgba(6,182,212,0.9)]" : "left-0.5 bg-space-text/40"}`}
+              />
+            </span>
+          </button>
+        )}
         {location.pathname === "/results" && (
           <Link
             to="/analyze"
